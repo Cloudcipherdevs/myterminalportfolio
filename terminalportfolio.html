@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Terminal Portfolio — LOBSTER</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --bg: #0a0e14;
+            --text: #00ff41;
+            --text-dim: #00cc33;
+            --accent: #00ffff;
+            --error: #ff3333;
+            --prompt: #ffaa00;
+            --glow: rgba(0, 255, 65, 0.3);
+        }
+
+        body {
+            font-family: 'Fira Code', 'Courier New', monospace;
+            background: var(--bg);
+            color: var(--text);
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            position: relative;
+        }
+
+        /* Profile Image Container */
+        .profile-section {
+            width: 300px;
+            min-width: 300px;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            border-right: 2px solid var(--text);
+            position: relative;
+            z-index: 2;
+        }
+
+        .profile-image-wrapper {
+            position: relative;
+            margin-bottom: 30px;
+        }
+
+        .profile-image {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            border: 3px solid var(--text);
+            object-fit: cover;
+            box-shadow: 0 0 20px var(--glow), 0 0 40px var(--glow);
+            transition: all 0.3s ease;
+        }
+
+        .profile-image:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 30px var(--glow), 0 0 60px var(--glow);
+            border-color: var(--accent);
+        }
+
+        /* Animated border effect */
+        .profile-image-wrapper::before {
+            content: '';
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            right: -10px;
+            bottom: -10px;
+            border-radius: 50%;
+            border: 2px solid var(--accent);
+            opacity: 0.5;
+            animation: pulse 2s ease-in-out infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                opacity: 0.5;
+            }
+            50% {
+                transform: scale(1.1);
+                opacity: 0.2;
+            }
+        }
+
+        /* Rotating corner brackets */
+        .profile-image-wrapper::after {
+            content: '';
+            position: absolute;
+            top: -15px;
+            left: -15px;
+            right: -15px;
+            bottom: -15px;
+            border: 2px solid transparent;
+            border-top-color: var(--prompt);
+            border-right-color: var(--prompt);
+            border-radius: 50%;
+            animation: rotate 4s linear infinite;
+        }
+
+        @keyframes rotate {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .profile-name {
+            font-size: 24px;
+            color: var(--text);
+            margin-bottom: 10px;
+            text-align: center;
+            font-weight: 500;
+            text-shadow: 0 0 10px var(--glow);
+        }
+
+        .profile-title {
+            font-size: 14px;
+            color: var(--accent);
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .profile-status {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-dim);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--text);
+            animation: blink-dot 2s ease-in-out infinite;
+        }
+
+        @keyframes blink-dot {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.3; }
+        }
+
+        /* Terminal Section */
+        .terminal-section {
+            flex: 1;
+            height: 100vh;
+            overflow: hidden;
+            padding: 20px;
+            position: relative;
+            z-index: 2;
+        }
+
+        /* Removed scanline and flicker animations */
+
+        #terminal {
+            height: 100%;
+            overflow-y: auto;
+            padding-bottom: 50px;
+            position: relative;
+            z-index: 2;
+            text-shadow: 0 0 5px var(--glow);
+        }
+
+        .output-line {
+            margin: 8px 0;
+            line-height: 1.6;
+            white-space: pre-wrap;
+            word-wrap: break-word;
+        }
+
+        .prompt {
+            color: var(--prompt);
+            font-weight: 500;
+        }
+
+        .error {
+            color: var(--error);
+        }
+
+        .success {
+            color: var(--accent);
+            font-weight: 500;
+        }
+
+        .input-line {
+            display: flex;
+            align-items: center;
+            margin-top: 10px;
+        }
+
+        #command-input {
+            background: transparent;
+            border: none;
+            color: var(--text);
+            font-family: inherit;
+            font-size: 16px;
+            outline: none;
+            flex: 1;
+            margin-left: 10px;
+            caret-color: var(--text);
+        }
+
+        .typing-cursor {
+            display: inline-block;
+            width: 8px;
+            height: 18px;
+            background: var(--text);
+            animation: blink 1s step-end infinite;
+            margin-left: 2px;
+            vertical-align: middle;
+        }
+
+        @keyframes blink {
+            50% { opacity: 0; }
+        }
+
+        a {
+            color: var(--accent);
+            text-decoration: none;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        a::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            width: 0;
+            height: 1px;
+            background: var(--accent);
+            transition: width 0.3s ease;
+        }
+
+        a:hover::after {
+            width: 100%;
+        }
+
+        a:hover {
+            text-shadow: 0 0 10px var(--accent);
+        }
+
+        .banner {
+            color: var(--text-dim);
+            font-size: 11px;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .loading {
+            display: inline-block;
+        }
+
+        .progress-bar {
+            display: inline-block;
+            width: 200px;
+            height: 20px;
+            border: 1px solid var(--text);
+            position: relative;
+            margin: 10px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--text);
+            width: 100%;
+        }
+
+        ::-webkit-scrollbar {
+            width: 10px;
+        }
+
+        ::-webkit-scrollbar-track {
+            background: var(--bg);
+        }
+
+        ::-webkit-scrollbar-thumb {
+            background: var(--text);
+            border-radius: 5px;
+        }
+
+        ::-webkit-scrollbar-thumb:hover {
+            background: var(--accent);
+        }
+
+        /* Matrix rain overlay (hidden by default) */
+        #matrix-canvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 999;
+            display: none;
+            pointer-events: none;
+        }
+
+        /* Mobile responsiveness */
+        @media (max-width: 768px) {
+            body {
+                flex-direction: column;
+            }
+
+            .profile-section {
+                width: 100%;
+                min-width: unset;
+                height: auto;
+                border-right: none;
+                border-bottom: 2px solid var(--text);
+                padding: 20px;
+                flex-direction: row;
+                justify-content: flex-start;
+            }
+
+            .profile-image-wrapper {
+                margin-bottom: 0;
+                margin-right: 20px;
+            }
+
+            .profile-image {
+                width: 80px;
+                height: 80px;
+            }
+
+            .profile-image-wrapper::before,
+            .profile-image-wrapper::after {
+                display: none;
+            }
+
+            .profile-info {
+                text-align: left;
+            }
+
+            .profile-name {
+                font-size: 18px;
+                margin-bottom: 5px;
+                text-align: left;
+            }
+
+            .profile-title {
+                font-size: 12px;
+                margin-bottom: 10px;
+                text-align: left;
+            }
+
+            .terminal-section {
+                padding: 10px;
+            }
+
+            .banner {
+                font-size: 8px;
+            }
+
+            #command-input {
+                font-size: 14px;
+            }
+        }
+
+        /* Theme toggle hint */
+        .hint {
+            position: fixed;
+            bottom: 10px;
+            right: 10px;
+            color: var(--text-dim);
+            font-size: 12px;
+            opacity: 0.5;
+            z-index: 3;
+        }
+    </style>
+</head>
+<body>
+    <canvas id="matrix-canvas"></canvas>
+    
+    <!-- Profile Section -->
+    <div class="profile-section">
+        <div class="profile-image-wrapper">
+            <img src="https://via.placeholder.com/200" alt="Your Name" class="profile-image" id="profile-img">
+        </div>
+        <div class="profile-info">
+            <div class="profile-name">[LOBSTER]</div>
+            <div class="profile-title">Full-Stack Developer</div>
+            <div class="profile-status">
+                <span class="status-dot"></span>
+                <span>Available for work</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Terminal Section -->
+    <div class="terminal-section">
+        <div id="terminal">
+        <div class="banner">
+ _____                    _             _   ____   ___  
+|_   _|__ _ __ _ __ ___ (_)_ __   __ _| | |___ \ / _ \ 
+  | |/ _ \ '__| '_ ` _ \| | '_ \ / _` | |   __) | | | |
+  | |  __/ |  | | | | | | | | | | (_| | |  / __/| |_| |
+  |_|\___|_|  |_| |_| |_|_|_| |_|\__,_|_| |_____|\___/ 
+                                                        
+Welcome to my portfolio! Type 'help' to see available commands.
+        </div>
+        <div id="welcome-message"></div>
+        <div id="output"></div>
+        <div class="input-line">
+            <span class="prompt">visitor@portfolio:~$</span>
+            <input type="text" id="command-input" autofocus autocomplete="off">
+        </div>
+    </div>
+
+    <div class="hint">Try: matrix | hack | theme</div>
+
+    <script>
+        const output = document.getElementById('output');
+        const welcomeMessage = document.getElementById('welcome-message');
+        const input = document.getElementById('command-input');
+        const terminal = document.getElementById('terminal');
+        const matrixCanvas = document.getElementById('matrix-canvas');
+        
+        let commandHistory = [];
+        let historyIndex = -1;
+        let currentTheme = 'default';
+
+        // Command definitions
+        const commands = {
+            help: () => `
+<span class="success">━━━━━━━━━━━ AVAILABLE COMMANDS ━━━━━━━━━━━</span>
+
+  <span class="success">about</span>      Learn about me
+  <span class="success">skills</span>     View technical skills  
+  <span class="success">projects</span>   Browse my projects
+  <span class="success">experience</span> Work history timeline
+  <span class="success">education</span>  Academic background
+  <span class="success">contact</span>    Get in touch
+  <span class="success">resume</span>     Download resume
+  <span class="success">theme</span>      Toggle color themes
+  <span class="success">clear</span>      Clear terminal (or Ctrl+L)
+  <span class="success">help</span>       Show this message
+
+<span class="prompt">Easter Eggs:</span> matrix, hack, coffee, whoami, ls, sudo
+
+<span class="prompt">Navigation:</span> Use ↑/↓ for command history
+`,
+            about: () => `
+<span class="success">━━━━━━━━━━━━━━━ ABOUT ME ━━━━━━━━━━━━━━━</span>
+
+Hey there! 👋 I'm <span class="prompt">[LOBSTER]</span>
+
+I'm a passionate <span class="success">Full-Stack Developer</span> who loves crafting 
+elegant solutions to complex problems. With 5+ years of 
+experience in web development, I specialize in building 
+scalable applications that users love.
+
+<span class="prompt">What drives me:</span>
+• Clean, maintainable code
+• Innovative problem-solving  
+• Continuous learning
+• Open-source contribution
+
+<span class="prompt">Current Focus:</span> Building AI-powered web apps and 
+exploring the intersection of design and performance.
+
+<span class="prompt">Location:</span> [Your City, Country]
+<span class="prompt">Status:</span> <span class="success">Open to opportunities</span> ✓
+`,
+            skills: () => `
+<span class="success">━━━━━━━━━━━ TECHNICAL SKILLS ━━━━━━━━━━━</span>
+
+<span class="prompt">Languages & Core:</span>
+  ▸ JavaScript (ES6+)  ▸ TypeScript
+  ▸ Python             ▸ HTML5/CSS3
+  ▸ SQL                ▸ Bash/Shell
+
+<span class="prompt">Frontend:</span>
+  ▸ React.js           ▸ Next.js
+  ▸ Vue.js             ▸ Tailwind CSS
+  ▸ SASS/SCSS          ▸ Redux
+
+<span class="prompt">Backend:</span>
+  ▸ Node.js            ▸ Express
+  ▸ Django             ▸ REST APIs
+  ▸ GraphQL            ▸ WebSockets
+
+<span class="prompt">Database:</span>
+  ▸ MongoDB            ▸ PostgreSQL
+  ▸ MySQL              ▸ Redis
+
+<span class="prompt">DevOps & Tools:</span>
+  ▸ Git/GitHub         ▸ Docker
+  ▸ AWS/GCP            ▸ CI/CD
+  ▸ Webpack            ▸ Jest/Cypress
+
+<span class="prompt">Proficiency:</span> [████████████████░░░░] 80%
+`,
+            projects: () => `
+<span class="success">━━━━━━━━━━━ FEATURED PROJECTS ━━━━━━━━━━━</span>
+
+<span class="prompt">[1] E-Commerce Platform</span>
+    Full-stack marketplace with real-time inventory
+    <span class="prompt">Stack:</span> React, Node.js, MongoDB, Stripe, AWS
+    <a href="https://github.com/yourusername/project1" target="_blank">→ GitHub</a> | <a href="https://demo.com" target="_blank">→ Live Demo</a>
+
+<span class="prompt">[2] Task Management Dashboard</span>
+    Collaborative productivity tool with drag-and-drop
+    <span class="prompt">Stack:</span> Next.js, Firebase, Tailwind, Framer Motion
+    <a href="https://github.com/yourusername/project2" target="_blank">→ GitHub</a> | <a href="https://demo.com" target="_blank">→ Live Demo</a>
+
+<span class="prompt">[3] Weather Analytics Dashboard</span>
+    Beautiful data visualization with live API integration
+    <span class="prompt">Stack:</span> Vue.js, Chart.js, OpenWeather API
+    <a href="https://github.com/yourusername/project3" target="_blank">→ GitHub</a> | <a href="https://demo.com" target="_blank">→ Live Demo</a>
+
+<span class="prompt">[4] AI Chat Assistant</span>
+    GPT-powered conversational interface
+    <span class="prompt">Stack:</span> React, OpenAI API, WebSockets
+    <a href="https://github.com/yourusername/project4" target="_blank">→ GitHub</a> | <a href="https://demo.com" target="_blank">→ Live Demo</a>
+
+Type <span class="success">'projects [number]'</span> for detailed information
+`,
+            experience: () => `
+<span class="success">━━━━━━━━━━━ WORK EXPERIENCE ━━━━━━━━━━━━</span>
+
+<span class="prompt">┌─ Senior Full-Stack Developer</span>
+<span class="prompt">│  Tech Innovations Inc.</span>
+<span class="prompt">└─ 2022 - Present</span>
+
+  • Led team of 5 developers on client-facing apps
+  • Architected microservices serving 500K+ users
+  • Reduced API response time by 60% through optimization
+  • Mentored junior developers and conducted code reviews
+
+<span class="prompt">┌─ Full-Stack Developer</span>
+<span class="prompt">│  Digital Startup Co.</span>
+<span class="prompt">└─ 2020 - 2022</span>
+
+  • Built and deployed 12+ production applications
+  • Implemented CI/CD pipelines (Jenkins, Docker)
+  • Integrated payment systems (Stripe, PayPal)
+  • Collaborated in agile sprints with product team
+
+<span class="prompt">┌─ Frontend Developer</span>
+<span class="prompt">│  Creative Web Agency</span>
+<span class="prompt">└─ 2018 - 2020</span>
+
+  • Developed responsive sites for 20+ clients
+  • Improved accessibility scores to 95+ (Lighthouse)
+  • Maintained WordPress and custom PHP sites
+  • First exposure to modern JS frameworks
+
+<span class="prompt">Total Experience:</span> 5+ years in production environments
+`,
+            education: () => `
+<span class="success">━━━━━━━━━━━━━ EDUCATION ━━━━━━━━━━━━━━</span>
+
+<span class="prompt">Bachelor of Science in Computer Science</span>
+<span class="prompt">█</span> Kabarak University| 2022 - 2026
+<span class="prompt">█</span> GPA: 3.8/4.0
+<span class="prompt">█</span> Dean's List (2022, 2023, 2024)
+
+<span class="success">Relevant Coursework:</span>
+  • Data Structures & Algorithms
+  • Web Application Development
+  • Database Management Systems
+  • Software Engineering Principles
+  • Machine Learning Fundamentals
+  • Computer Networks & Security
+
+<span class="success">Certifications:</span>
+  ✓ AWS Certified Developer Associate
+  ✓ MongoDB Certified Developer
+  ✓ Google Analytics Certified
+
+<span class="success">Online Learning:</span>
+  • Advanced React Patterns (Frontend Masters)
+  • System Design Interview Prep (Educative)
+  • TypeScript Deep Dive (Udemy)
+`,
+            contact: () => `
+<span class="success">━━━━━━━━━━━━ GET IN TOUCH ━━━━━━━━━━━━</span>
+
+I'm always open to interesting conversations and 
+collaboration opportunities. Feel free to reach out!
+
+<span class="prompt">📧 Email:</span>     <a href="mailto:your.email@example.com">your.email@example.com</a>
+<span class="prompt">🐙 GitHub:</span>    <a href="https://github.com/yourusername" target="_blank">github.com/yourusername</a>
+<span class="prompt">💼 LinkedIn:</span>  <a href="https://linkedin.com/in/yourprofile" target="_blank">linkedin.com/in/yourprofile</a>
+<span class="prompt">🐦 Twitter:</span>   <a href="https://twitter.com/yourhandle" target="_blank">@yourhandle</a>
+<span class="prompt">📱 Portfolio:</span> <a href="https://yourwebsite.com" target="_blank">yourwebsite.com</a>
+
+<span class="prompt">Response Time:</span> Usually within 24 hours ⚡
+<span class="prompt">Time Zone:</span>     UTC+3 (EAT)
+
+Looking forward to connecting! 🚀
+`,
+            resume: () => `
+<span class="success">━━━━━━━━━━━━━━ RESUME ━━━━━━━━━━━━━━━</span>
+
+<div class="progress-bar"><div class="progress-fill"></div></div>
+
+📄 <a href="assets/resume.pdf" download>Download Full Resume (PDF)</a>
+
+<span class="prompt">Alternative formats:</span>
+  • <a href="https://linkedin.com/in/yourprofile" target="_blank">View on LinkedIn</a>
+  • <a href="mailto:your.email@example.com?subject=Resume Request">Request via Email</a>
+
+<span class="prompt">Last Updated:</span> October 2024
+`,
+            clear: () => {
+                output.innerHTML = '';
+                return null;
+            },
+            theme: () => {
+                const themes = ['default', 'blue', 'amber', 'green'];
+                const currentIndex = themes.indexOf(currentTheme);
+                currentTheme = themes[(currentIndex + 1) % themes.length];
+                
+                const themeColors = {
+                    default: { text: '#00ff41', accent: '#00ffff', prompt: '#ffaa00' },
+                    blue: { text: '#4da6ff', accent: '#66d9ff', prompt: '#ff6b9d' },
+                    amber: { text: '#ffaa00', accent: '#ff6b35', prompt: '#00ffff' },
+                    green: { text: '#00ff88', accent: '#88ff00', prompt: '#ff00aa' }
+                };
+                
+                const colors = themeColors[currentTheme];
+                document.documentElement.style.setProperty('--text', colors.text);
+                document.documentElement.style.setProperty('--accent', colors.accent);
+                document.documentElement.style.setProperty('--prompt', colors.prompt);
+                document.documentElement.style.setProperty('--glow', `${colors.text}4D`);
+                
+                return `<span class="success">Theme changed to: ${currentTheme}</span>\nColors: Text ${colors.text} | Accent ${colors.accent}`;
+            }
+        };
+
+        // Easter eggs
+        commands['sudo'] = () => `<span class="error">[sudo] password for visitor:</span>
+<span class="error">Permission denied. Nice try though! 😏</span>
+<span class="prompt">sudo</span> is not in the sudoers file. This incident will be reported.`;
+
+        commands['hack'] = () => `<span class="success">Initializing hack sequence...</span>
+<div class="progress-bar"><div class="progress-fill"></div></div>
+[<span class="success">✓</span>] Bypassing firewall...
+[<span class="success">✓</span>] Cracking encryption...
+[<span class="success">✓</span>] Accessing mainframe...
+[<span class="success">✓</span>] Downloading secrets...
+
+<span class="prompt">Just kidding! 😄</span> I'm a portfolio, not a hacking tool.
+But I appreciate your curiosity! 🕵️`;
+
+        commands['coffee'] = () => `
+      (  )   (   )  )
+       ) (   )  (  (
+       ( )  (    ) )
+       _____________
+      <_____________> ___
+      |             |/ _ \\
+      |               | | |
+      |               |_| |
+   ___|             |\\___/
+  /    \\___________/    \\
+  \\_____________________/
+
+☕ Here's your coffee! Stay caffeinated, coder!`;
+
+        commands['whoami'] = () => '<span class="prompt">visitor</span> (definitely not root 😉)';
+        
+        commands['ls'] = () => `<span class="success">total 42</span>
+drwxr-xr-x  2 visitor visitor 4096 Oct 28 10:30 <span class="prompt">.</span>
+drwxr-xr-x  3 visitor visitor 4096 Oct 28 10:30 <span class="prompt">..</span>
+-rw-r--r--  1 visitor visitor 2048 Oct 28 10:30 about.txt
+-rw-r--r--  1 visitor visitor 1024 Oct 28 10:30 contact.txt
+-rw-r--r--  1 visitor visitor 3072 Oct 28 10:30 projects.txt
+-rw-r--r--  1 visitor visitor  512 Oct 28 10:30 resume.pdf
+-rw-r--r--  1 visitor visitor 1536 Oct 28 10:30 skills.txt`;
+
+        commands['matrix'] = () => {
+            startMatrix();
+            return '<span class="success">Entering the Matrix...</span>\nPress ESC or type any command to exit.';
+        };
+
+        commands['pwd'] = () => '/home/visitor/portfolio';
+        commands['date'] = () => new Date().toString();
+        commands['echo'] = (args) => args || '';
+
+        // Matrix rain effect
+        function startMatrix() {
+            matrixCanvas.style.display = 'block';
+            const ctx = matrixCanvas.getContext('2d');
+            matrixCanvas.width = window.innerWidth;
+            matrixCanvas.height = window.innerHeight;
+
+            const chars = 'アイウエオカキクケコサシスセソタチツテトナニヌネノハヒフヘホマミムメモヤユヨラリルレロワヲン01';
+            const fontSize = 16;
+            const columns = matrixCanvas.width / fontSize;
+            const drops = Array(Math.floor(columns)).fill(1);
+
+            const matrixInterval = setInterval(() => {
+                ctx.fillStyle = 'rgba(10, 14, 20, 0.05)';
+                ctx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+                ctx.fillStyle = '#00ff41';
+                ctx.font = fontSize + 'px monospace';
+
+                for (let i = 0; i < drops.length; i++) {
+                    const text = chars[Math.floor(Math.random() * chars.length)];
+                    ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                    if (drops[i] * fontSize > matrixCanvas.height && Math.random() > 0.975) {
+                        drops[i] = 0;
+                    }
+                    drops[i]++;
+                }
+            }, 33);
+
+            const stopMatrix = () => {
+                clearInterval(matrixInterval);
+                matrixCanvas.style.display = 'none';
+                document.removeEventListener('keydown', escHandler);
+            };
+
+            const escHandler = (e) => {
+                if (e.key === 'Escape') stopMatrix();
+            };
+
+            document.addEventListener('keydown', escHandler);
+            setTimeout(stopMatrix, 10000);
+        }
+
+        function executeCommand(cmd) {
+            const parts = cmd.trim().split(' ');
+            const command = parts[0].toLowerCase();
+            const args = parts.slice(1).join(' ');
+            
+            if (!command) return null;
+
+            if (command === 'echo' && args) {
+                return args;
+            }
+
+            if (commands[command]) {
+                return commands[command](args);
+            } else {
+                return `<span class="error">bash: ${command}: command not found</span>
+Type <span class="success">'help'</span> to see available commands.`;
+            }
+        }
+
+        function addOutput(content) {
+            if (content === null) return;
+            
+            const line = document.createElement('div');
+            line.className = 'output-line';
+            line.innerHTML = content;
+            output.appendChild(line);
+            terminal.scrollTop = terminal.scrollHeight;
+        }
+
+        input.addEventListener('keydown', (e) => {
+            if (e.key === 'Enter') {
+                const cmd = input.value;
+                
+                addOutput(`<span class="prompt">visitor@portfolio:~$</span> ${cmd}`);
+                
+                const result = executeCommand(cmd);
+                if (result) addOutput(result);
+                
+                if (cmd.trim()) {
+                    commandHistory.unshift(cmd);
+                    historyIndex = -1;
+                }
+                
+                input.value = '';
+            } else if (e.key === 'ArrowUp') {
+                e.preventDefault();
+                if (historyIndex < commandHistory.length - 1) {
+                    historyIndex++;
+                    input.value = commandHistory[historyIndex];
+                }
+            } else if (e.key === 'ArrowDown') {
+                e.preventDefault();
+                if (historyIndex > 0) {
+                    historyIndex--;
+                    input.value = commandHistory[historyIndex];
+                } else if (historyIndex === 0) {
+                    historyIndex = -1;
+                    input.value = '';
+                }
+            } else if (e.ctrlKey && e.key === 'l') {
+                e.preventDefault();
+                executeCommand('clear');
+            } else if (e.key === 'Tab') {
+                e.preventDefault();
+                const partial = input.value.toLowerCase();
+                const matches = Object.keys(commands).filter(cmd => cmd.startsWith(partial));
+                if (matches.length === 1) {
+                    input.value = matches[0];
+                } else if (matches.length > 1) {
+                    addOutput(`<span class="prompt">Suggestions:</span> ${matches.join(', ')}`);
+                }
+            }
+        });
+
+        document.addEventListener('click', () => input.focus());
+        
+        // Show welcome message on load
+        setTimeout(() => {
+            welcomeMessage.innerHTML = `<div class="output-line"><span class="prompt">visitor@portfolio:~$</span> help</div>`;
+            welcomeMessage.innerHTML += `<div class="output-line">${commands.help()}</div>`;
+        }, 300);
+    </script>
+</body>
+</html>
